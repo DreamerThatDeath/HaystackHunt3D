@@ -30,34 +30,34 @@ button.primary{background:#e3ad4c;color:#2a210f;border-color:#f5d18b}
 <body>
 <div id="ui">
 <div class="top"><div class="brand"><b>HAYSTACK HUNT</b><small>3D SEARCH CHALLENGE</small></div><div class="stats"><div class="stat"><span>Waktu</span><strong id="timer">00:00</strong></div><div class="stat"><span>Jerami</span><strong id="strawCount">0/5</strong></div></div></div>
-<div id="crosshair"></div><div id="message">Geser untuk memutar · Ambil 5 jerami, lalu cari jarum</div>
+<div id="crosshair"></div><div id="message">Geser untuk memutar · Cari jarum acak di tumpukan</div>
 <div class="actions"><button id="reset">Ulangi</button><button id="full">Fullscreen</button></div>
 </div>
-<div id="start"><div class="dialog"><h1>Haystack Hunt 3D</h1><p>Satu jarum kecil tersembunyi di tumpukan jerami. Putar kamera, perhatikan setiap celah, lalu ketuk jarumnya saat menemukannya.</p><p><b>Kontrol:</b> geser satu jari untuk memutar · cubit dua jari untuk zoom · mouse untuk PC.</p><button class="primary" id="play">MULAI MENCARI</button></div></div>
+<div id="start"><div class="dialog"><h1>Haystack Hunt 3D</h1><p>Satu jarum tersembunyi di lokasi acak pada tumpukan jerami. Putar kamera dan ketuk jarum untuk mengambilnya. Kamu juga bisa mengumpulkan jerami yang tersebar.</p><p><b>Kontrol:</b> geser satu jari untuk memutar · cubit dua jari untuk zoom · mouse untuk PC.</p><button class="primary" id="play">MULAI MENCARI</button></div></div>
 <div id="win"><div class="dialog"><h1>Jarum ditemukan!</h1><p id="result">Kamu berhasil menemukannya.</p><button class="primary" id="again">CARI LAGI</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d5c4);scene.fog=new THREE.Fog(0xb9d5c4,10,25);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,80);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.0));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe9f5ff,0x80603a,2));const sun=new THREE.DirectionalLight(0xfff0d0,2.4);sun.position.set(-4,8,5);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshStandardMaterial({color:0x78956b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.12;scene.add(ground);
 const ground2=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshStandardMaterial({color:0x8e9b60,roughness:1}));ground2.rotation.x=-Math.PI/2;ground2.position.y=-1.105;scene.add(ground2);
-const hayGroup=new THREE.Group();scene.add(hayGroup);const mound=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),new THREE.MeshStandardMaterial({color:0xc9953d,roughness:1}));mound.scale.set(2.65,1.65,2.05);mound.position.y=-.03;hayGroup.add(mound);
+const hayGroup=new THREE.Group();scene.add(hayGroup);const mound=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),new THREE.MeshStandardMaterial({color:0xc9953d,roughness:1}));mound.scale.set(2.65,1.65,2.05);mound.position.y=-.03;hayGroup.add(mound);
 const strawGeo=new THREE.CylinderGeometry(.012,.022,.62,5,1);strawGeo.translate(0,.31,0);
 const strawMats=[0xd9a84e,0xe8bd68,0xc88d35,0xf0ca78,0xb97e2d].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
-const counts=[180,180,180,180,180],meshes=[];for(let m=0;m<strawMats.length;m++){const inst=new THREE.InstancedMesh(strawGeo,strawMats[m],counts[m]);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);meshes.push(inst);hayGroup.add(inst)}
+const counts=[70,70,70,70,70],meshes=[];for(let m=0;m<strawMats.length;m++){const inst=new THREE.InstancedMesh(strawGeo,strawMats[m],counts[m]);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);meshes.push(inst);hayGroup.add(inst)}
 const dummy=new THREE.Object3D();let seed=9381;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const idxs=counts.map(()=>0);
-for(let i=0;i<900;i++){const u=rand()*2-1,a=rand()*Math.PI*2,s=Math.sqrt(1-u*u),nx=s*Math.cos(a),ny=u,nz=s*Math.sin(a),x=2.65*nx,y=1.65*ny-.03,z=2.05*nz;const normal=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize(),tangent=new THREE.Vector3(-nz,0,nx).normalize(),dir=tangent.multiplyScalar(.72).add(normal.multiplyScalar(.28)).normalize();dummy.position.set(x,y,z);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);dummy.rotateY(rand()*Math.PI*2);dummy.rotateZ((rand()-.5)*.7);const scale=.55+rand()*.95;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();const mi=i%5;meshes[mi].setMatrixAt(idxs[mi]++,dummy.matrix)}
+for(let i=0;i<350;i++){const u=rand()*2-1,a=rand()*Math.PI*2,s=Math.sqrt(1-u*u),nx=s*Math.cos(a),ny=u,nz=s*Math.sin(a),x=2.65*nx,y=1.65*ny-.03,z=2.05*nz;const normal=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize(),tangent=new THREE.Vector3(-nz,0,nx).normalize(),dir=tangent.multiplyScalar(.72).add(normal.multiplyScalar(.28)).normalize();dummy.position.set(x,y,z);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);dummy.rotateY(rand()*Math.PI*2);dummy.rotateZ((rand()-.5)*.7);const scale=.55+rand()*.95;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();const mi=i%5;meshes[mi].setMatrixAt(idxs[mi]++,dummy.matrix)}
 meshes.forEach(m=>m.instanceMatrix.needsUpdate=true);
-for(let i=0;i<24;i++){const g=new THREE.Mesh(strawGeo,strawMats[i%5]),a=rand()*Math.PI*2,r=2.4+rand()*.8;g.position.set(Math.cos(a)*r,-.91+rand()*.08,Math.sin(a)*r);g.rotation.set((rand()-.5)*.5,rand()*Math.PI,(rand()-.5)*.5);g.scale.setScalar(.5+rand()*.7);scene.add(g)}
+for(let i=0;i<10;i++){const g=new THREE.Mesh(strawGeo,strawMats[i%5]),a=rand()*Math.PI*2,r=2.4+rand()*.8;g.position.set(Math.cos(a)*r,-.91+rand()*.08,Math.sin(a)*r);g.rotation.set((rand()-.5)*.5,rand()*Math.PI,(rand()-.5)*.5);g.scale.setScalar(.5+rand()*.7);scene.add(g)}
 const strawPickups=[],strawPickupMaterial=new THREE.MeshStandardMaterial({color:0xf2c66d,roughness:1});
 const pickupGeo=new THREE.CylinderGeometry(.022,.022,.42,5);
 function createStrawPickups(){
   for(const p of strawPickups)scene.remove(p);
   strawPickups.length=0;
   for(let i=0;i<5;i++){
-    const a=(i/5)*Math.PI*2+.35,ny=.22+(i%2)*.18,ring=Math.sqrt(1-ny*ny);
+    const a=rand()*Math.PI*2,ny=.12+rand()*.62,ring=Math.sqrt(1-ny*ny);
     const nx=ring*Math.cos(a),nz=ring*Math.sin(a);
     const normal=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize();
     const p=new THREE.Group();p.position.set(2.65*nx+normal.x*.08,1.65*ny-.03+normal.y*.08,2.05*nz+normal.z*.08);
@@ -74,13 +74,13 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let yaw=.55,pi
 function updateCamera(){pitch=THREE.MathUtils.clamp(pitch,-.08,1.12);const cp=Math.cos(pitch);camera.position.set(Math.sin(yaw)*cp*distance,Math.sin(pitch)*distance+.1,Math.cos(yaw)*cp*distance);camera.lookAt(0,-.02,0)}updateCamera();
 function placeNeedle(){const theta=rand()*Math.PI*2,v=.08+rand()*.78,yNorm=Math.sin(v*Math.PI/2),ring=Math.cos(v*Math.PI/2),nx=ring*Math.cos(theta),nz=ring*Math.sin(theta),ny=yNorm,x=2.65*nx,y=1.65*ny-.03,z=2.05*nz,n=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize();needleGroup.position.set(x+n.x*.045,y+n.y*.045,z+n.z*.045);const along=new THREE.Vector3(Math.cos(rand()*Math.PI*2),.12,Math.sin(rand()*Math.PI*2)).normalize(),basis=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1,0,0),along),normalQ=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),n);needleGroup.quaternion.copy(normalQ).multiply(basis);needleGroup.visible=true}
 function formatTime(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function startGame(){seed=(Math.random()*0xffffffff)>>>0;round++;found=false;seconds=0;strawCollected=0;started=true;placeNeedle();needleGroup.visible=false;createStrawPickups();document.getElementById("strawCount").textContent="0/5";document.getElementById('timer').textContent='00:00';document.getElementById('round').textContent=String(round).padStart(2,'0');document.getElementById('message').textContent='Ambil 5 jerami yang tersebar di tumpukan';document.getElementById('win').style.display='none';yaw=.55;pitch=.25;distance=7.7;updateCamera();lastTick=performance.now()}
+function startGame(){seed=(Math.random()*0xffffffff)>>>0;round++;found=false;seconds=0;strawCollected=0;started=true;placeNeedle();needleGroup.visible=true;createStrawPickups();document.getElementById("strawCount").textContent="0/5";document.getElementById('timer').textContent='00:00';document.getElementById('round').textContent=String(round).padStart(2,'0');document.getElementById('message').textContent='Jarum tersembunyi secara acak di tumpukan. Ketuk untuk mengambilnya!';document.getElementById('win').style.display='none';yaw=.55;pitch=.25;distance=7.7;updateCamera();lastTick=performance.now()}
 function finish(){if(found)return;found=true;document.getElementById('win').style.display='grid';document.getElementById('result').textContent='Waktu pencarian: '+formatTime(seconds)+'. Siap untuk tantangan berikutnya?';document.getElementById('message').textContent='Jarum berhasil ditemukan!'}
 function checkNeedle(e){
  const rect=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);
  const pickupHits=raycaster.intersectObjects(strawPickups,true);
  if(pickupHits.length){const pickup=pickupHits[0].object.parent;if(pickup&&pickup.userData.pickup){scene.remove(pickup);strawPickups.splice(strawPickups.indexOf(pickup),1);strawCollected++;document.getElementById('strawCount').textContent=strawCollected+'/5';if(strawCollected===5){needleGroup.visible=true;document.getElementById('message').textContent='Semua jerami terkumpul! Sekarang temukan dan ambil jarumnya';}else{document.getElementById('message').textContent='Jerami terkumpul: '+strawCollected+'/5';}return;}}
- if(strawCollected===5&&needleGroup.visible&&raycaster.intersectObjects(needleGroup.children,false).length)finish();
+ if(needleGroup.visible&&raycaster.intersectObjects(needleGroup.children,false).length)finish();
 }
 function pointerDown(e){if(!started||found||(e.pointerType==='mouse'&&e.button!==0))return;dragging=true;lastX=downX=e.clientX;lastY=downY=e.clientY;renderer.domElement.setPointerCapture?.(e.pointerId)}
 function pointerMove(e){if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;yaw-=dx*.006;pitch+=dy*.005;lastX=e.clientX;lastY=e.clientY;updateCamera()}
@@ -89,12 +89,24 @@ renderer.domElement.addEventListener('pointerdown',pointerDown);renderer.domElem
 renderer.domElement.addEventListener('wheel',e=>{distance=THREE.MathUtils.clamp(distance+e.deltaY*.008,4.2,12);updateCamera()},{passive:true});
 renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
 renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinchStart){distance=THREE.MathUtils.clamp(distance-(d-pinchStart)*.012,4.2,12);updateCamera()}pinchStart=d}},{passive:true});renderer.domElement.addEventListener('touchend',()=>pinchStart=0,{passive:true});
-document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';startGame()};document.getElementById('reset').onclick=()=>{if(started)startGame()};document.getElementById('again').onclick=startGame;
+async function enterGame(){
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+  if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+ }catch(e){
+  document.getElementById('message').textContent='Jika layar belum landscape, putar HP secara horizontal.';
+ }
+ document.getElementById('start').style.display='none';
+ startGame();
+}
+document.getElementById('play').onclick=enterGame;
+document.getElementById('reset').onclick=()=>{if(started)enterGame()};
+document.getElementById('again').onclick=enterGame;
 async function lockLandscape(){try{if(document.fullscreenElement&&screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){document.getElementById('message').textContent='Putar HP ke posisi landscape untuk pengalaman terbaik'}}
 document.getElementById('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();await lockLandscape()}else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();await document.exitFullscreen()}}catch(e){document.getElementById('message').textContent='Fullscreen tidak didukung oleh browser ini'}};
 
 document.addEventListener('fullscreenchange',()=>{document.getElementById('full').textContent=document.fullscreenElement?'Keluar Fullscreen':'Fullscreen';if(document.fullscreenElement)lockLandscape();else if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()});
-function animate(now){requestAnimationFrame(animate);if(started&&!found&&now-lastTick>=1000){const elapsed=Math.floor((now-lastTick)/1000);seconds+=elapsed;lastTick+=elapsed*1000;document.getElementById('timer').textContent=formatTime(seconds)}if(now-lastRender<1000/45)return;lastRender=now;renderer.render(scene,camera)}requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25))});
+function animate(now){requestAnimationFrame(animate);if(started&&!found&&now-lastTick>=1000){const elapsed=Math.floor((now-lastTick)/1000);seconds+=elapsed;lastTick+=elapsed*1000;document.getElementById('timer').textContent=formatTime(seconds)}if(now-lastRender<1000/30)return;lastRender=now;renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.0))});
 </script>
 </body></html>
