@@ -40,19 +40,19 @@ button.primary{background:#e3ad4c;color:#2a210f;border-color:#f5d18b}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb9d5c4);scene.fog=new THREE.Fog(0xb9d5c4,10,25);
 const camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,80);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio*0.72,0.8));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe9f5ff,0x80603a,2));const sun=new THREE.DirectionalLight(0xfff0d0,2.4);sun.position.set(-4,8,5);scene.add(sun);
-const ground=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshStandardMaterial({color:0x78956b,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.12;scene.add(ground);
-const ground2=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshStandardMaterial({color:0x8e9b60,roughness:1}));ground2.rotation.x=-Math.PI/2;ground2.position.y=-1.105;scene.add(ground2);
-const hayGroup=new THREE.Group();scene.add(hayGroup);const mound=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshStandardMaterial({color:0xc9953d,roughness:1}));mound.scale.set(2.65,1.65,2.05);mound.position.y=-.03;hayGroup.add(mound);
-const strawGeo=new THREE.CylinderGeometry(.012,.022,.62,5,1);strawGeo.translate(0,.31,0);
-const strawMats=[0xd9a84e,0xe8bd68,0xc88d35,0xf0ca78,0xb97e2d].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1}));
-const counts=[36,36,36,36,36],meshes=[];for(let m=0;m<strawMats.length;m++){const inst=new THREE.InstancedMesh(strawGeo,strawMats[m],counts[m]);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);meshes.push(inst);hayGroup.add(inst)}
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio*0.6,0.65));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+
+const ground=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshBasicMaterial({color:0x78956b}));ground.rotation.x=-Math.PI/2;ground.position.y=-1.12;scene.add(ground);
+const ground2=new THREE.Mesh(new THREE.CircleGeometry(3.9,32),new THREE.MeshBasicMaterial({color:0x8e9b60}));ground2.rotation.x=-Math.PI/2;ground2.position.y=-1.105;scene.add(ground2);
+const hayGroup=new THREE.Group();scene.add(hayGroup);const mound=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),new THREE.MeshBasicMaterial({color:0xc9953d}));mound.scale.set(2.65,1.65,2.05);mound.position.y=-.03;hayGroup.add(mound);
+const strawGeo=new THREE.CylinderGeometry(.012,.022,.62,4,1);strawGeo.translate(0,.31,0);
+const strawMats=[0xd9a84e,0xe8bd68,0xc88d35,0xf0ca78,0xb97e2d].map(c=>new THREE.MeshBasicMaterial({color:c}));
+const counts=[28,28,28,28,28],meshes=[];for(let m=0;m<strawMats.length;m++){const inst=new THREE.InstancedMesh(strawGeo,strawMats[m],counts[m]);inst.instanceMatrix.setUsage(THREE.StaticDrawUsage);meshes.push(inst);hayGroup.add(inst)}
 const dummy=new THREE.Object3D();let seed=9381;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}const idxs=counts.map(()=>0);
-for(let i=0;i<180;i++){const u=rand()*2-1,a=rand()*Math.PI*2,s=Math.sqrt(1-u*u),nx=s*Math.cos(a),ny=u,nz=s*Math.sin(a),x=2.65*nx,y=1.65*ny-.03,z=2.05*nz;const normal=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize(),tangent=new THREE.Vector3(-nz,0,nx).normalize(),dir=tangent.multiplyScalar(.72).add(normal.multiplyScalar(.28)).normalize();dummy.position.set(x,y,z);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);dummy.rotateY(rand()*Math.PI*2);dummy.rotateZ((rand()-.5)*.7);const scale=.55+rand()*.95;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();const mi=i%5;meshes[mi].setMatrixAt(idxs[mi]++,dummy.matrix)}
+for(let i=0;i<140;i++){const u=rand()*2-1,a=rand()*Math.PI*2,s=Math.sqrt(1-u*u),nx=s*Math.cos(a),ny=u,nz=s*Math.sin(a),x=2.65*nx,y=1.65*ny-.03,z=2.05*nz;const normal=new THREE.Vector3(nx/2.65,ny/1.65,nz/2.05).normalize(),tangent=new THREE.Vector3(-nz,0,nx).normalize(),dir=tangent.multiplyScalar(.72).add(normal.multiplyScalar(.28)).normalize();dummy.position.set(x,y,z);dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);dummy.rotateY(rand()*Math.PI*2);dummy.rotateZ((rand()-.5)*.7);const scale=.55+rand()*.95;dummy.scale.set(scale,scale,scale);dummy.updateMatrix();const mi=i%5;meshes[mi].setMatrixAt(idxs[mi]++,dummy.matrix)}
 meshes.forEach(m=>m.instanceMatrix.needsUpdate=true);
 for(let i=0;i<4;i++){const g=new THREE.Mesh(strawGeo,strawMats[i%5]),a=rand()*Math.PI*2,r=2.4+rand()*.8;g.position.set(Math.cos(a)*r,-.91+rand()*.08,Math.sin(a)*r);g.rotation.set((rand()-.5)*.5,rand()*Math.PI,(rand()-.5)*.5);g.scale.setScalar(.5+rand()*.7);scene.add(g)}
-const strawPickups=[],strawPickupMaterial=new THREE.MeshStandardMaterial({color:0xf2c66d,roughness:1});
+const strawPickups=[],strawPickupMaterial=new THREE.MeshBasicMaterial({color:0xf2c66d});
 const pickupGeo=new THREE.CylinderGeometry(.022,.022,.42,5);
 function createStrawPickups(){
   for(const p of strawPickups)scene.remove(p);
@@ -67,7 +67,7 @@ function createStrawPickups(){
     p.userData.pickup=true;scene.add(p);strawPickups.push(p);
   }
 }
-const needleGroup=new THREE.Group();scene.add(needleGroup);const metal=new THREE.MeshStandardMaterial({color:0xdce4e7,metalness:.88,roughness:.22});
+const needleGroup=new THREE.Group();scene.add(needleGroup);const metal=new THREE.MeshBasicMaterial({color:0xe2e8eb});
 const needleBody=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.58,8),metal);needleBody.rotation.z=Math.PI/2;needleGroup.add(needleBody);
 const tip=new THREE.Mesh(new THREE.ConeGeometry(.014,.12,8),metal);tip.rotation.z=-Math.PI/2;tip.position.x=.35;needleGroup.add(tip);
 const eye=new THREE.Mesh(new THREE.TorusGeometry(.045,.009,6,12),metal);eye.position.x=-.32;eye.rotation.y=Math.PI/2;needleGroup.add(eye);needleGroup.visible=false;
@@ -111,7 +111,7 @@ async function lockLandscape(){try{if(document.fullscreenElement&&screen.orienta
 document.getElementById('full').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();await lockLandscape()}else{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock();await document.exitFullscreen()}}catch(e){document.getElementById('message').textContent='Fullscreen tidak didukung oleh browser ini'}};
 
 document.addEventListener('fullscreenchange',()=>{document.getElementById('full').textContent=document.fullscreenElement?'Keluar Fullscreen':'Fullscreen';if(document.fullscreenElement)lockLandscape();else if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()});
-function animate(now){requestAnimationFrame(animate);if(started&&!paused&&!found&&now-lastTick>=1000){const elapsed=Math.floor((now-lastTick)/1000);seconds+=elapsed;lastTick+=elapsed*1000;document.getElementById('timer').textContent=formatTime(seconds)}if(paused||now-lastRender<1000/24)return;lastRender=now;renderer.render(scene,camera)}requestAnimationFrame(animate);
+function animate(now){requestAnimationFrame(animate);if(started&&!paused&&!found&&now-lastTick>=1000){const elapsed=Math.floor((now-lastTick)/1000);seconds+=elapsed;lastTick+=elapsed*1000;document.getElementById('timer').textContent=formatTime(seconds)}if(paused||now-lastRender<1000/20)return;lastRender=now;renderer.render(scene,camera)}requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio*0.72,0.8))});
 </script>
 </body></html>
